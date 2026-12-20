@@ -1,40 +1,42 @@
 import { MovieFormData } from "@shared/types/types";
-import { useEffect, useState } from "react";
-import { moviesApi } from "./api";
+import {
+  useCreateMovieMutation,
+  useDeleteMovieMutation,
+  useGetMoviesQuery,
+  useUpdateMovieMutation,
+} from "./api";
 import { useMovieFilterSort } from "./useMovieFilterSort";
 
-export const useMoviesData = () => {
-  const [movies, setMovies] = useState<MovieFormData[]>([]);
+const EMPTY: MovieFormData[] = [];
 
-  useEffect(() => {
-    moviesApi.getAll().then((data) => setMovies(Array.isArray(data) ? data : []));
-  }, []);
+export const useMoviesData = () => {
+  const { data: movies = EMPTY, isLoading } = useGetMoviesQuery();
+  const [createMovie] = useCreateMovieMutation();
+  const [updateMovie] = useUpdateMovieMutation();
+  const [deleteMovie] = useDeleteMovieMutation();
 
   const filterSort = useMovieFilterSort(movies);
 
-  const handleAdd = async (data: MovieFormData) => {
-    const created = await moviesApi.create(data);
-    setMovies((prev) => [...prev, created]);
+  const handleAdd = async ({ _id: _, ...data }: MovieFormData) => {
+    await createMovie(data).unwrap();
   };
 
-  const handleEdit = async (id: string, data: MovieFormData) => {
-    await moviesApi.update(id, data);
-    setMovies((prev) => prev.map((item) => (item._id === id ? { ...data, _id: id } : item)));
+  const handleEdit = async (id: string, { _id: _, ...data }: MovieFormData) => {
+    await updateMovie({ id, data }).unwrap();
   };
 
-  const handleDelete = async (id: string) => {
-    await moviesApi.remove(id);
-    setMovies((prev) => prev.filter((item) => item._id !== id));
+  const handleDelete = (id: string) => {
+    deleteMovie(id);
   };
 
-  const handleToggleFavorite = async (item: MovieFormData) => {
-    const favorite = !item.favorite;
-    await moviesApi.update(item._id!, { ...item, favorite });
-    setMovies((prev) => prev.map((m) => (m._id === item._id ? { ...m, favorite } : m)));
+  const handleToggleFavorite = ({ _id, ...data }: MovieFormData) => {
+    if (!_id) return;
+    updateMovie({ id: _id, data: { ...data, favorite: !data.favorite } });
   };
 
   return {
     ...filterSort,
+    isLoading,
     handleAdd,
     handleEdit,
     handleDelete,

@@ -1,5 +1,5 @@
 import { SubmitHandler, useForm } from "react-hook-form";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Location, Navigate, useLocation } from "react-router-dom";
 import { minLength, required } from "@shared/utils/validate";
 import { AuthForm } from "@shared/ui/AuthForm/AuthForm";
 import { FieldWrapper } from "@shared/ui/Fields/FieldWrapper";
@@ -15,6 +15,8 @@ export const AuthPage = () => {
   const isAuthenticated = useSelector(
     (state: RootState) => state.user.isAuthenticated,
   );
+  const location = useLocation();
+  const from = (location.state as { from?: Location } | null)?.from?.pathname;
   const [login, { isLoading }] = useLoginMutation();
   const {
     register,
@@ -27,7 +29,8 @@ export const AuthPage = () => {
   };
 
   if (isAuthenticated) {
-    return <Navigate to={`/${DefaultUrls.main}`} replace />;
+    // Return to the private page the user was redirected from, if any
+    return <Navigate to={from ?? `/${DefaultUrls.main}`} replace />;
   }
 
   return (
@@ -58,6 +61,7 @@ export const AuthPage = () => {
         errors={errors.password}
       >
         <InputText
+          type="password"
           register={register(RequiredFields.password, {
             validate: { ...FIELDS.password.validate },
           })}

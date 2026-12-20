@@ -1,40 +1,34 @@
-import { useEffect, useState } from "react";
-import { useAuth } from "@features/auth/useAuth";
-import { Profile } from "./components/Profile";
+import { useMemo } from "react";
+import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { RootState } from "@app/store";
+import { useLogout } from "@features/auth/useLogout";
+import { useGetPagesQuery } from "@features/Profile/api";
 import { UserStatus } from "@shared/types/enums";
-import { NavItem } from "@shared/types/types";
 import { Navigation } from "@shared/ui/Navigation/Navigation";
-import { profileApi } from "@features/Profile/api";
+import { Profile } from "./components/Profile";
 import styles from "./style.module.scss";
 
 export const Header = () => {
-  const { onLogout } = useAuth();
-  const { status, data } = useSelector((state: RootState) => state.user);
-  const [navList, setNavList] = useState<NavItem[]>([]);
+  const onLogout = useLogout();
+  const status = useSelector((state: RootState) => state.user.status);
+  const isAuth = status === UserStatus.success;
 
-  // Refetch when settings change hiddenPage (updateUser in the store)
-  const hiddenKey = data?.hiddenPage?.join(",");
-
-  useEffect(() => {
-    if (status !== UserStatus.success) {
-      return;
-    }
-    profileApi
-      .getPages(true)
-      .then((pages) => setNavList(pages.map(({ key, name }) => ({ name, path: `/${key}` }))))
-      .catch(() => setNavList([]));
-  }, [status, hiddenKey]);
+  // Refetched automatically when hidden pages are saved (tag "Pages")
+  const { data: pages } = useGetPagesQuery(true, { skip: !isAuth });
+  const navList = useMemo(
+    () => (pages ?? []).map(({ key, name }) => ({ name, path: `/${key}` })),
+    [pages]
+  );
 
   return (
     <header className={styles.header}>
       <div className={styles.headerInner}>
-        <a className={styles.headerLogo} href="/">
+        <Link className={styles.headerLogo} to="/">
           <span className={styles.headerLogoBadge}>EP</span>
           <span className={styles.headerLogoName}>Egor Prus</span>
-        </a>
-        {status === UserStatus.success && (
+        </Link>
+        {isAuth && (
           <div className={styles.headerNav}>
             <Navigation navigationList={navList} />
           </div>

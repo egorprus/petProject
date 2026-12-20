@@ -1,22 +1,24 @@
 import jwt from "jsonwebtoken";
+import { readAuthToken } from "./authCookie.js";
 
 export default (req, res, next) => {
-    const token = (req.headers.authorization || '').replace(/Bearer\s?/, '');
+    const token = readAuthToken(req);
 
-    if (token) {
-        try {
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-            req.userId = decoded._id;
-            next();
-        } catch (error) {
-            return res.status(403).json({
-                message: 'Нет доступа'
-            })
-        }
-    } else {
-        return res.status(403).json({
+    if (!token) {
+        return res.status(401).json({
             message: 'Нет доступа'
-        })
+        });
+    }
+
+    try {
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+        req.userId = decoded._id;
+        next();
+    } catch (error) {
+        // Expired or forged token
+        return res.status(401).json({
+            message: 'Нет доступа'
+        });
     }
 }

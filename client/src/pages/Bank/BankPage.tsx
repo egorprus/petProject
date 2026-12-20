@@ -3,10 +3,15 @@ import { MonthReceivedTotal } from "@features/Bank/MonthReceivedTotal";
 import { BankActionAdd } from "@features/Bank/BankActionAdd";
 import { BankList } from "@features/Bank/BankList";
 import { useBankData } from "@features/Bank/useBankData";
+import { Spinner } from "@shared/ui/Spinner/Spinner";
 
 export const BankPage = () => {
-  const { bankData, grouped, totalExpected, handleAdd, handleEdit, handleDelete } =
+  const { isLoading, allItems, grouped, totalExpected, handleAdd, handleEdit, handleDelete } =
     useBankData();
+
+  if (isLoading) {
+    return <Spinner />;
+  }
 
   return (
     <section className={styles.page}>
@@ -19,7 +24,7 @@ export const BankPage = () => {
           <p>Total expected: <strong>${totalExpected}</strong></p>
           <p>
             Total received:{" "}
-            <MonthReceivedTotal items={bankData.map((item) => ({ item }))} />
+            <MonthReceivedTotal items={allItems} />
           </p>
         </div>
       </div>

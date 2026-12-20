@@ -1,8 +1,8 @@
-import { ReactNode } from "react";
+import { FormEventHandler, ReactNode } from "react";
 import "./style.scss";
 
 interface Props {
-	onSubmit: any,
+	onSubmit: FormEventHandler<HTMLFormElement>,
 	children: ReactNode,
 	title: string,
 	footer?: ReactNode,

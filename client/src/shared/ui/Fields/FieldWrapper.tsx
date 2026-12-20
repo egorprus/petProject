@@ -1,12 +1,11 @@
-import { RequiredFields } from "@shared/types/enums";
 import { ReactNode } from "react";
 import { FieldError, FieldErrorsImpl, Merge } from "react-hook-form";
 
 interface Props {
-  name: RequiredFields,
+  name: string,
   label: string,
   children: ReactNode,
-  errors: FieldError | Merge<FieldError, FieldErrorsImpl<any>> | undefined
+  errors: FieldError | Merge<FieldError, FieldErrorsImpl<Record<string, unknown>>> | undefined
 }
 
 export const FieldWrapper = ({name, label, children, errors}: Props) => {

@@ -71,6 +71,7 @@ export const RegistrationPage = () => {
         errors={errors.password}
       >
         <InputText
+          type="password"
           register={register(RequiredFields.password, {
             validate: { ...FIELDS.password.validate },
           })}

@@ -1,15 +1,21 @@
 import { BankFormData } from "@shared/types/types";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { getRateForDate } from "./exchangeRateCache";
 import { groupByYearAndMonth } from "./bankUtils";
-import { bankApi } from "./api";
+import {
+  useCreateBankRecordMutation,
+  useDeleteBankRecordMutation,
+  useGetBankRecordsQuery,
+  useUpdateBankRecordMutation,
+} from "./api";
+
+const EMPTY: BankFormData[] = [];
 
 export const useBankData = () => {
-  const [bankData, setBankData] = useState<BankFormData[]>([]);
-
-  useEffect(() => {
-    bankApi.getAll().then((data) => setBankData(Array.isArray(data) ? data : []));
-  }, []);
+  const { data: bankData = EMPTY, isLoading } = useGetBankRecordsQuery();
+  const [createRecord] = useCreateBankRecordMutation();
+  const [updateRecord] = useUpdateBankRecordMutation();
+  const [deleteRecord] = useDeleteBankRecordMutation();
 
   const grouped = useMemo(() => groupByYearAndMonth(bankData), [bankData]);
 
@@ -23,24 +29,23 @@ export const useBankData = () => {
     [grouped]
   );
 
-  const handleAdd = async (data: BankFormData) => {
+  // Stable reference: MonthReceivedTotal refetches rates whenever `items` changes
+  const allItems = useMemo(() => bankData.map((item) => ({ item })), [bankData]);
+
+  // Form submits unwrap so the modal stays open if the request fails
+  const handleAdd = async ({ _id: _, ...data }: BankFormData) => {
     const rate = await getRateForDate(data.date);
-    const created = await bankApi.create({ ...data, rate });
-    setBankData((prev) => [...prev, created]);
+    await createRecord({ ...data, rate }).unwrap();
   };
 
-  const handleEdit = async (id: string, data: BankFormData) => {
+  const handleEdit = async (id: string, { _id: _, ...data }: BankFormData) => {
     const rate = await getRateForDate(data.date);
-    await bankApi.update(id, { ...data, rate });
-    setBankData((prev) =>
-      prev.map((item) => (item._id === id ? { ...data, _id: id, rate } : item))
-    );
+    await updateRecord({ id, data: { ...data, rate } }).unwrap();
   };
 
-  const handleDelete = async (id: string) => {
-    await bankApi.remove(id);
-    setBankData((prev) => prev.filter((item) => item._id !== id));
+  const handleDelete = (id: string) => {
+    deleteRecord(id);
   };
 
-  return { bankData, grouped, totalExpected, handleAdd, handleEdit, handleDelete };
+  return { isLoading, allItems, grouped, totalExpected, handleAdd, handleEdit, handleDelete };
 };

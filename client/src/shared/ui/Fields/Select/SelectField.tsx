@@ -5,10 +5,11 @@ interface SelectProps<T> {
   options: Options<T>;
   onChange?: (option: T | null) => void;
   register: UseFormRegisterReturn<string>;
-  errors: FieldError | Merge<FieldError, FieldErrorsImpl<any>> | undefined;
+  // Errors are rendered by FieldWrapper; kept optional so existing callers still compile
+  errors?: FieldError | Merge<FieldError, FieldErrorsImpl<Record<string, unknown>>> | undefined;
 }
 
-const selectStyles: StylesConfig<any, false> = {
+const selectStyles: StylesConfig<unknown, false> = {
   container: (base) => ({ ...base, width: "100%" }),
   control: (base, state) => ({
     ...base,
@@ -51,7 +52,6 @@ export const SelectField = <T extends { value: unknown; label: string, }>({
   options,
   onChange,
   register,
-  errors
 }: SelectProps<T>) => {
   const { ref: _, onChange: __, ...rest } = register;
 
@@ -60,7 +60,8 @@ export const SelectField = <T extends { value: unknown; label: string, }>({
       {...rest}
       options={options}
       onChange={onChange}
-      styles={selectStyles}
+      // Styles don't depend on the option shape, so the shared config fits any T
+      styles={selectStyles as StylesConfig<T, false>}
     />
   );
 };

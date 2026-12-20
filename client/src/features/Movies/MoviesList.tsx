@@ -1,8 +1,9 @@
 import { MovieActionAdd } from "@features/Movies/MovieActionAdd";
+import { IconButton } from "@shared/ui/IconButton/IconButton";
 import { FaTrash, FaStar, FaRegStar } from "react-icons/fa";
 import { MovieFormData } from "@shared/types/types";
 import { GENRE_LABELS } from "@features/Movies/movieOptions";
-import styles from "@pages/Movies/style.module.scss";
+import styles from "./MoviesList.module.scss";
 
 interface Props {
   movies: MovieFormData[];
@@ -19,9 +20,9 @@ export const MoviesList = ({ movies, readOnly, onEdit, onDelete, onToggleFavorit
         {readOnly ? (
           movie.favorite && <FaStar size={16} color="#f5b301" />
         ) : (
-          <button className={styles.iconButton} onClick={() => onToggleFavorite?.(movie)}>
+          <IconButton onClick={() => onToggleFavorite?.(movie)}>
             {movie.favorite ? <FaStar size={16} color="#f5b301" /> : <FaRegStar size={16} />}
-          </button>
+          </IconButton>
         )}
         <span className={styles.itemLabel}>
           <strong>{movie.title}</strong>
@@ -32,9 +33,9 @@ export const MoviesList = ({ movies, readOnly, onEdit, onDelete, onToggleFavorit
         {!readOnly && (
           <>
             <MovieActionAdd item={movie} onSubmit={(data) => onEdit?.(movie._id!, data)} />
-            <button className={styles.iconButton} onClick={() => onDelete?.(movie._id!)}>
+            <IconButton onClick={() => onDelete?.(movie._id!)}>
               <FaTrash size={18} />
-            </button>
+            </IconButton>
           </>
         )}
       </li>

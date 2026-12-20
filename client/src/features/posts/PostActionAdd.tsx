@@ -1,15 +1,14 @@
-import { Modal } from "@features/Modal/Modal";
-import { useModal } from "@features/Modal/useModal";
+import { Modal } from "@shared/ui/Modal/Modal";
+import { IconButton } from "@shared/ui/IconButton/IconButton";
+import { useModal } from "@shared/ui/Modal/useModal";
 import { ButtonTypes } from "@shared/types/enums";
 import { PostItem } from "@shared/types/types";
 import { DefaultButton } from "@shared/ui/Buttons/DefaultButtons/DefaultButtons";
 import { InputText } from "@shared/ui/Fields/InputText/InputText";
 import { TextareaField } from "@shared/ui/Fields/Textarea/TextareaField";
 import { FieldWrapper } from "@shared/ui/Fields/FieldWrapper";
-import { useEffect } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { MdAdd, MdEdit } from "react-icons/md";
-import styles from "@features/Bank/style.module.scss";
 import { useCreatePostMutation, useUpdatePostMutation } from "./postsApi";
 
 interface FormData {
@@ -35,19 +34,17 @@ export const PostActionAdd = ({ post }: Props) => {
     defaultValues: post ? { title: post.title, text: post.text } : undefined,
   });
 
-  useEffect(() => {
-    if (modal.isOpen) {
-      reset(
-        post ? { title: post.title, text: post.text } : { title: "", text: "" },
-      );
-    }
-  }, [modal.isOpen]);
+  // Reset the form on open, so it always shows the current post (or is empty for "create")
+  const handleOpen = () => {
+    reset(post ? { title: post.title, text: post.text } : { title: "", text: "" });
+    modal.open();
+  };
 
   const onSubmit: SubmitHandler<FormData> = async (data) => {
     if (isEdit) {
       await updatePost({ id: post._id, ...data }).unwrap();
     } else {
-      await createPost({ ...data });
+      await createPost({ ...data }).unwrap();
     }
     reset();
     modal.close();
@@ -55,9 +52,9 @@ export const PostActionAdd = ({ post }: Props) => {
 
   return (
     <>
-      <button className={styles.iconButton} onClick={modal.open}>
+      <IconButton onClick={handleOpen}>
         {isEdit ? <MdEdit size={18} /> : <MdAdd size={22} />}
-      </button>
+      </IconButton>
 
       <Modal isOpen={modal.isOpen} onClose={modal.close}>
         <form

@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
-import { useAppDispatch } from "@app/store";
-import { updateUser } from "@features/auth/authSlice";
+import { useUpdateHiddenPagesMutation } from "@features/auth/authApi";
+import { getErrorMessage } from "@shared/api/getErrorMessage";
 import { ButtonTypes } from "@shared/types/enums";
-import { PageItem, UserData } from "@shared/types/types";
+import { UserData } from "@shared/types/types";
 import { DefaultButton } from "@shared/ui/Buttons/DefaultButtons/DefaultButtons";
 import { CheckboxField } from "@shared/ui/Fields/Checkbox/CheckboxField";
-import { getErrorMessage, profileApi } from "./api";
+import { useGetPagesQuery } from "./api";
 import styles from "./style.module.scss";
 
 interface Props {
@@ -17,8 +17,8 @@ interface Props {
 type PagesFormData = Record<string, boolean>;
 
 export const PagesSettings = ({ user }: Props) => {
-  const dispatch = useAppDispatch();
-  const [pages, setPages] = useState<PageItem[]>([]);
+  const { data: pages, error: loadError } = useGetPagesQuery();
+  const [updateHiddenPages] = useUpdateHiddenPagesMutation();
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const {
@@ -29,24 +29,20 @@ export const PagesSettings = ({ user }: Props) => {
   } = useForm<PagesFormData>();
 
   useEffect(() => {
-    profileApi
-      .getPages()
-      .then((list) => {
-        setPages(list);
-        reset(Object.fromEntries(list.map(({ key }) => [key, !user.hiddenPage?.includes(key)])));
-      })
-      .catch((err) => setError(getErrorMessage(err)));
-    // Load once; after saving the form already holds the actual values
+    if (!pages) return;
+    reset(Object.fromEntries(pages.map(({ key }) => [key, !user.hiddenPage?.includes(key)])));
+    // Only when the page list arrives; after saving the form already holds the actual values
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [pages, reset]);
 
   const onSubmit: SubmitHandler<PagesFormData> = async (data) => {
+    if (!pages) return;
     setError("");
     setSaved(false);
     try {
       const hiddenPage = pages.filter(({ key }) => !data[key]).map(({ key }) => key);
-      const updated = await profileApi.updateHiddenPages(hiddenPage);
-      dispatch(updateUser(updated));
+      // The updated user lands in the store via authSlice; the header nav refetches via tag
+      await updateHiddenPages(hiddenPage).unwrap();
       // Saved values become the new baseline, so the "changed" marks disappear
       reset(data);
       setSaved(true);
@@ -55,17 +51,19 @@ export const PagesSettings = ({ user }: Props) => {
     }
   };
 
+  const shownError = error || (loadError ? getErrorMessage(loadError) : "");
+
   return (
     <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
       <h2 className={styles.formTitle}>Страницы в меню</h2>
       <div className={styles.checkboxList}>
-        {pages.map(({ key, name }) => (
+        {(pages ?? []).map(({ key, name }) => (
           <div key={key} className={dirtyFields[key] ? styles.changed : undefined}>
             <CheckboxField label={name} register={register(key)} />
           </div>
         ))}
       </div>
-      {error && <p className={styles.error}>{error}</p>}
+      {shownError && <p className={styles.error}>{shownError}</p>}
       {isDirty && <p className={styles.unsaved}>Есть несохранённые изменения</p>}
       {saved && !isDirty && <p className={styles.success}>Настройки сохранены</p>}
       <DefaultButton

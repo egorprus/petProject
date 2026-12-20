@@ -35,20 +35,6 @@
   border-radius: 50%;
 }
 
-.eventDots {
-  display: flex;
-  justify-content: center;
-  gap: 3px;
-  margin-top: 2px;
-}
-
-.eventDot {
-  flex: 0 0 auto;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-}
-
 .today {
   outline: 2px solid #4285f4;
   outline-offset: -2px;

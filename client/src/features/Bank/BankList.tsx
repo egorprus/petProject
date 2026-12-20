@@ -1,11 +1,12 @@
 import { BankActionAdd } from "@features/Bank/BankActionAdd";
+import { IconButton } from "@shared/ui/IconButton/IconButton";
 import { FaTrash } from "react-icons/fa";
 import { Collapsible } from "@shared/ui/Collapsible/Collapsible";
 import { BankFormData } from "@shared/types/types";
 import { GroupedByYear } from "@features/Bank/bankUtils";
 import { ReceivedValue } from "@features/Bank/ReceivedValue";
 import { MonthReceivedTotal } from "@features/Bank/MonthReceivedTotal";
-import styles from "@pages/Bank/style.module.scss";
+import styles from "./BankList.module.scss";
 
 interface Props {
   grouped: GroupedByYear[];
@@ -60,9 +61,9 @@ export const BankList = ({ grouped, onEdit, onDelete }: Props) => (
                     </span>
                   </span>
                   <BankActionAdd item={item} onSubmit={(data) => onEdit(item._id!, data)} />
-                  <button className={styles.iconButton} onClick={() => onDelete(item._id!)}>
+                  <IconButton onClick={() => onDelete(item._id!)}>
                     <FaTrash size={18} />
-                  </button>
+                  </IconButton>
                 </li>
               ))}
             </ul>

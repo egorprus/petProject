@@ -1,4 +1,4 @@
-import { createSlice, isAnyOf, PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, isAnyOf } from "@reduxjs/toolkit";
 import { UserStatus } from "@shared/types/enums";
 import { UserData } from "@shared/types/types";
 import { authApi } from "./authApi";
@@ -11,9 +11,8 @@ interface InitType {
 
 const initialState: InitType = {
   data: null,
-  status: localStorage.getItem("token")
-    ? UserStatus.loading
-    : UserStatus.notAuth,
+  // The httpOnly cookie is invisible to JS, so the session is unknown until /auth/me answers
+  status: UserStatus.loading,
   isAuthenticated: false,
 };
 
@@ -25,19 +24,26 @@ const userSlice = createSlice({
       state.data = null;
       state.status = UserStatus.notAuth;
       state.isAuthenticated = false;
-      localStorage.removeItem("token");
-    },
-    updateUser: (state, action: PayloadAction<Partial<UserData>>) => {
-      if (state.data) {
-        state.data = { ...state.data, ...action.payload };
-      }
     },
   },
   extraReducers: (builder) => {
-    const { login, register, getMe } = authApi.endpoints;
+    const { login, register, getMe, updateMe, updateHiddenPages, uploadAvatar } =
+      authApi.endpoints;
     builder
       .addMatcher(
-        isAnyOf(login.matchPending, register.matchPending, getMe.matchPending),
+        isAnyOf(
+          updateMe.matchFulfilled,
+          updateHiddenPages.matchFulfilled,
+          uploadAvatar.matchFulfilled,
+        ),
+        (s, { payload }) => {
+          if (s.data) s.data = { ...s.data, ...payload };
+        },
+      )
+      .addMatcher(
+        // getMe is left out: the initial status is already "loading", and a background
+        // refetch (e.g. after logout resets the API cache) must not flash the app spinner
+        isAnyOf(login.matchPending, register.matchPending),
         (s) => {
           s.status = UserStatus.loading;
         },
@@ -71,4 +77,4 @@ const userSlice = createSlice({
 
 export const userReducer = userSlice.reducer;
 
-export const { logout, updateUser } = userSlice.actions;
+export const { logout } = userSlice.actions;

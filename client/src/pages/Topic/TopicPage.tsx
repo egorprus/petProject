@@ -4,8 +4,8 @@ import { FaTrash } from "react-icons/fa";
 import { RootState } from "@app/store";
 import { DefaultUrls } from "@shared/types/enums";
 import { Spinner } from "@shared/ui/Spinner/Spinner";
-import { PostComments } from "@shared/ui/Posts/PostComments";
-import { formatPostDate } from "@shared/ui/Posts/PostCard";
+import { PostComments } from "@features/posts/PostComments";
+import { formatPostDate } from "@entities/post/lib/formatPostDate";
 import { PostActionAdd } from "@features/posts/PostActionAdd";
 import {
   useDeletePostMutation,

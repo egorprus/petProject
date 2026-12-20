@@ -1,34 +1,32 @@
-import { Modal } from "@features/Modal/Modal";
-import { useModal } from "@features/Modal/useModal";
+import { Modal } from "@shared/ui/Modal/Modal";
+import { IconButton } from "@shared/ui/IconButton/IconButton";
+import { useModal } from "@shared/ui/Modal/useModal";
 import { ButtonTypes } from "@shared/types/enums";
 import { DefaultButton } from "@shared/ui/Buttons/DefaultButtons/DefaultButtons";
-import { moviesApi } from "@features/Movies/api";
+import { useGetShareLinkQuery, useRegenerateShareLinkMutation } from "@features/Movies/api";
 import { useState } from "react";
 import { FaShareAlt } from "react-icons/fa";
 import styles from "./style.module.scss";
 
 export const ShareMoviesLink = () => {
   const modal = useModal();
-  const [shareToken, setShareToken] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
   const [copied, setCopied] = useState(false);
+  // Fetched only once the modal is opened, then served from cache
+  const { data, isFetching } = useGetShareLinkQuery(undefined, { skip: !modal.isOpen });
+  const [regenerate, { isLoading: isRegenerating }] = useRegenerateShareLinkMutation();
 
+  const shareToken = data?.shareToken;
   const shareUrl = shareToken ? `${window.location.origin}/movies/shared/${shareToken}` : "";
+  const isLoading = isFetching || isRegenerating;
 
-  const handleOpen = async () => {
+  const handleOpen = () => {
+    setCopied(false);
     modal.open();
-    setIsLoading(true);
-    const { shareToken: token } = await moviesApi.getShareLink();
-    setShareToken(token);
-    setIsLoading(false);
   };
 
-  const handleRegenerate = async () => {
-    setIsLoading(true);
+  const handleRegenerate = () => {
     setCopied(false);
-    const { shareToken: token } = await moviesApi.regenerateShareLink();
-    setShareToken(token);
-    setIsLoading(false);
+    regenerate();
   };
 
   const handleCopy = async () => {
@@ -38,9 +36,9 @@ export const ShareMoviesLink = () => {
 
   return (
     <>
-      <button className={styles.iconButton} onClick={handleOpen} title="Поделиться">
+      <IconButton onClick={handleOpen} title="Поделиться">
         <FaShareAlt size={18} />
-      </button>
+      </IconButton>
 
       <Modal isOpen={modal.isOpen} onClose={modal.close}>
         <div className={styles.form}>

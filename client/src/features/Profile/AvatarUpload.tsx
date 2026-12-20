@@ -1,11 +1,10 @@
 import { ChangeEvent, useRef, useState } from "react";
-import { useAppDispatch } from "@app/store";
-import { updateUser } from "@features/auth/authSlice";
+import { useUploadAvatarMutation } from "@features/auth/authApi";
+import { getErrorMessage } from "@shared/api/getErrorMessage";
 import { ButtonTypes } from "@shared/types/enums";
 import { UserData } from "@shared/types/types";
 import { DefaultButton } from "@shared/ui/Buttons/DefaultButtons/DefaultButtons";
 import { UserAvatar } from "@shared/ui/UserAvatar/UserAvatar";
-import { getErrorMessage, profileApi } from "./api";
 import styles from "./style.module.scss";
 
 const MAX_SIZE = 1024 * 1024;
@@ -15,9 +14,8 @@ interface Props {
 }
 
 export const AvatarUpload = ({ user }: Props) => {
-  const dispatch = useAppDispatch();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [uploadAvatar, { isLoading }] = useUploadAvatarMutation();
   const [error, setError] = useState("");
 
   const handleChange = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -31,14 +29,11 @@ export const AvatarUpload = ({ user }: Props) => {
     }
 
     setError("");
-    setIsLoading(true);
     try {
-      const updated = await profileApi.uploadAvatar(file);
-      dispatch(updateUser(updated));
+      // The updated user lands in the store via authSlice
+      await uploadAvatar(file).unwrap();
     } catch (err) {
       setError(getErrorMessage(err));
-    } finally {
-      setIsLoading(false);
     }
   };
 

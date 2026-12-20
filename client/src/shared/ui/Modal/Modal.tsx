@@ -1,31 +1,26 @@
-import { ErrorAuth } from "./ModalContent/ErrorAuth";
+import { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { IoCloseOutline } from 'react-icons/io5';
+import './style.scss';
 
-enum modalType {
-  authError = "auth-error",
-  authSucces = "auth-succes",
-}
-interface ModalProp {
-  data: {
-    type: modalType;
-    title: string;
-    text: string;
-  };
-}
-
-export const Modal = ({ data }: ModalProp) => {
-  function getModalByType(type: modalType) {
-    switch (type) {
-      case modalType.authError:
-        return <ErrorAuth text={data.text} />;
-      default:
-        return <></>;
-    }
-  }
-
-  return (
-    <div className="modal">
-      <h1 className="modal__title">{data.title}</h1>
-      <div className="modal__body">{getModalByType(data.type)}</div>
-    </div>
-  );
+interface ModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  children: ReactNode;
 };
+
+export function Modal({ isOpen, onClose, children } : ModalProps) {
+  if (!isOpen) return null;
+
+  return createPortal(
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-content" onClick={e => e.stopPropagation()}>
+        <button className="modal-close" onClick={onClose}>
+          <IoCloseOutline size={24} />
+        </button>
+        {children}
+      </div>
+    </div>,
+    document.body
+  );
+}

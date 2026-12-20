@@ -29,6 +29,6 @@ const axiosBaseQuery =
 export const baseApi = createApi({
   reducerPath: "api",
   baseQuery: axiosBaseQuery(),
-  tagTypes: ["Post", "Me"],
+  tagTypes: ["Post", "Me", "Bank", "Calendar", "Movie", "ShareLink", "Pages"],
   endpoints: () => ({}),
 });

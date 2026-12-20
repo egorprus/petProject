@@ -1,10 +1,11 @@
 import { MovieGenre } from "@shared/types/enums";
+import { IconButton } from "@shared/ui/IconButton/IconButton";
 import { SelectField } from "@shared/ui/Fields/Select/SelectField";
 import { FaStar, FaRegStar } from "react-icons/fa";
 import { useForm } from "react-hook-form";
 import { GENRE_OPTIONS, RATING_OPTIONS } from "@features/Movies/movieOptions";
 import { MovieFilters, MovieSortBy, MovieTypeFilter, SortDirection } from "@features/Movies/useMovieFilterSort";
-import styles from "@pages/Movies/style.module.scss";
+import styles from "./MoviesFilters.module.scss";
 
 interface Props {
   sortBy: MovieSortBy;
@@ -79,9 +80,9 @@ export const MoviesFilters = ({
             onChange={(option) => option && onSortByChange(option.value)}
           />
         </div>
-        <button className={`${styles.iconButton} ${styles.sortDirButton}`} onClick={onSortDirToggle}>
+        <IconButton className={styles.sortDirButton} onClick={onSortDirToggle}>
           {sortDir === "asc" ? "↑" : "↓"}
-        </button>
+        </IconButton>
       </div>
 
       <div className={styles.filterRow}>
@@ -110,16 +111,16 @@ export const MoviesFilters = ({
             onChange={(option) => onFilterTypeChange(option ? option.value : "all")}
           />
         </div>
-        <button
+        <IconButton
           type="button"
-          className={`${styles.iconButton} ${styles.sortDirButton} ${
+          className={`${styles.sortDirButton} ${
             filters.favoriteOnly ? styles.filterActive : ""
           }`}
           onClick={onFavoriteOnlyToggle}
           title="Только избранное"
         >
           {filters.favoriteOnly ? <FaStar size={16} color="#f5b301" /> : <FaRegStar size={16} />}
-        </button>
+        </IconButton>
       </div>
     </>
   );

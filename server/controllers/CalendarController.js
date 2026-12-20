@@ -1,8 +1,11 @@
 import CalendarEvent from "../models/CalendarEvent.js";
 
+// Moves a recurring event to `year` keeping the same UTC instant-of-year.
+// setFullYear (local time) would also apply the difference between the server's
+// historical and current UTC offsets (e.g. Minsk: +2 in 2000, +3 now) and shift the event by an hour.
 const shiftToYear = (date, year) => {
   const shifted = new Date(date);
-  shifted.setFullYear(year);
+  shifted.setUTCFullYear(year);
   return shifted;
 };
 

@@ -1,11 +1,12 @@
-import { Modal } from "@features/Modal/Modal";
-import { useModal } from "@features/Modal/useModal";
+import { Modal } from "@shared/ui/Modal/Modal";
+import { IconButton } from "@shared/ui/IconButton/IconButton";
+import { useModal } from "@shared/ui/Modal/useModal";
 import { ButtonTypes, RequiredFields } from "@shared/types/enums";
 import { BankFormData } from "@shared/types/types";
 import { DefaultButton } from "@shared/ui/Buttons/DefaultButtons/DefaultButtons";
 import { InputText } from "@shared/ui/Fields/InputText/InputText";
 import { DatePickerField } from "@shared/ui/Fields/DatePicker/DatePickerField";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { MdEdit, MdAdd } from "react-icons/md";
 import styles from "./style.module.scss";
@@ -31,12 +32,12 @@ export const BankActionAdd = ({ onSubmit: onSave, item }: Props) => {
     item?.date ? new Date(item.date) : null
   );
 
-  useEffect(() => {
-    if (modal.isOpen) {
-      reset(item);
-      setSelectedDate(item?.date ? new Date(item.date) : null);
-    }
-  }, [modal.isOpen]);
+  // Reset the form on open, so it always shows the current item (or is empty for "add")
+  const handleOpen = () => {
+    reset(item);
+    setSelectedDate(item?.date ? new Date(item.date) : null);
+    modal.open();
+  };
 
   const handleDateChange = (date: Date | null) => {
     setSelectedDate(date);
@@ -52,15 +53,9 @@ export const BankActionAdd = ({ onSubmit: onSave, item }: Props) => {
 
   return (
     <>
-      {isEdit ? (
-        <button className={styles.iconButton} onClick={modal.open}>
-          <MdEdit size={18} />
-        </button>
-      ) : (
-        <button className={styles.iconButton} onClick={modal.open}>
-          <MdAdd size={18} />
-        </button>
-      )}
+      <IconButton onClick={handleOpen}>
+        {isEdit ? <MdEdit size={18} /> : <MdAdd size={18} />}
+      </IconButton>
 
       <Modal isOpen={modal.isOpen} onClose={modal.close}>
         <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>

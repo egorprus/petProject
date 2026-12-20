@@ -1,4 +1,6 @@
-import axios from "@shared/api/axios";
+// Plain axios on purpose: the shared instance is bound to our /api base URL and sends
+// credentials; neither belongs on a request to a third-party API.
+import axios from "axios";
 
 const CACHE_KEY = "rateCache";
 

@@ -53,6 +53,9 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage });
 
+// Behind Render's proxy: lets req.secure see X-Forwarded-Proto, so the auth cookie gets "Secure"
+app.set("trust proxy", 1);
+
 app.use(express.json());
 // Express 5 leaves req.body undefined for requests without a JSON body; controllers expect an object.
 app.use((req, _, next) => {
@@ -61,78 +64,89 @@ app.use((req, _, next) => {
 });
 app.use(cors());
 
-app.post("/login", handleValidationErrors, UserController.login);
-app.post(
+// Every API route lives under /api, so it can never collide with a client-side route
+const api = express.Router();
+
+api.post("/login", handleValidationErrors, UserController.login);
+api.post("/logout", UserController.logout);
+api.post(
   "/register",
   registerValidation,
   handleValidationErrors,
   UserController.register
 );
-app.get("/auth/me", checkAuth, UserController.getMe);
-app.patch(
+api.get("/auth/me", checkAuth, UserController.getMe);
+api.patch(
   "/auth/me",
   checkAuth,
   updateMeValidation,
   handleValidationErrors,
   UserController.updateMe
 );
-app.patch(
+api.patch(
   "/auth/me/password",
   checkAuth,
   changePasswordValidation,
   handleValidationErrors,
   UserController.changePassword
 );
-app.post("/auth/me/avatar", checkAuth, handleAvatarUpload, UserController.uploadAvatar);
-app.get("/pages", checkAuth, UserController.getPages);
-app.get("/user/:id", checkAuth, UserController.getUser);
-app.get("/user/:id/avatar", UserController.getAvatar);
+api.post("/auth/me/avatar", checkAuth, handleAvatarUpload, UserController.uploadAvatar);
+api.get("/pages", checkAuth, UserController.getPages);
+api.get("/user/:id", checkAuth, UserController.getUser);
+api.get("/user/:id/avatar", UserController.getAvatar);
 
-app.post(
+api.post(
   "/posts",
   checkAuth,
   postCreateValidation,
   handleValidationErrors,
   PostController.create
 );
-app.get("/posts", PostController.getAll);
-app.get("/posts/:id", PostController.getOne);
-app.delete("/posts/:id", checkAuth, PostController.remove);
-app.patch(
+api.get("/posts", PostController.getAll);
+api.get("/posts/:id", PostController.getOne);
+api.delete("/posts/:id", checkAuth, PostController.remove);
+api.patch(
   "/posts/:id",
   checkAuth,
   postCreateValidation,
   handleValidationErrors,
   PostController.update
 );
-app.post("/posts/:id/comments", checkAuth, PostController.addComment);
-app.patch("/posts/:id/comments/:commentId", checkAuth, PostController.updateComment);
-app.delete("/posts/:id/comments/:commentId", checkAuth, PostController.removeComment);
+api.post("/posts/:id/comments", checkAuth, PostController.addComment);
+api.patch("/posts/:id/comments/:commentId", checkAuth, PostController.updateComment);
+api.delete("/posts/:id/comments/:commentId", checkAuth, PostController.removeComment);
 
-app.get("/bank-records", checkAuth, BankController.getAll);
-app.post("/bank-records", checkAuth, BankController.create);
-app.patch("/bank-records/:id", checkAuth, BankController.update);
-app.delete("/bank-records/:id", checkAuth, BankController.remove);
+api.get("/bank-records", checkAuth, BankController.getAll);
+api.post("/bank-records", checkAuth, BankController.create);
+api.patch("/bank-records/:id", checkAuth, BankController.update);
+api.delete("/bank-records/:id", checkAuth, BankController.remove);
 
-app.get("/calendar-events", checkAuth, CalendarController.getAll);
-app.post("/calendar-events", checkAuth, CalendarController.create);
-app.patch("/calendar-events/:id", checkAuth, CalendarController.update);
-app.delete("/calendar-events/:id", checkAuth, CalendarController.remove);
+api.get("/calendar-events", checkAuth, CalendarController.getAll);
+api.post("/calendar-events", checkAuth, CalendarController.create);
+api.patch("/calendar-events/:id", checkAuth, CalendarController.update);
+api.delete("/calendar-events/:id", checkAuth, CalendarController.remove);
 
-app.get("/movie-records", checkAuth, MovieController.getAll);
-app.post("/movie-records", checkAuth, MovieController.create);
-app.patch("/movie-records/:id", checkAuth, MovieController.update);
-app.delete("/movie-records/:id", checkAuth, MovieController.remove);
+api.get("/movie-records", checkAuth, MovieController.getAll);
+api.post("/movie-records", checkAuth, MovieController.create);
+api.patch("/movie-records/:id", checkAuth, MovieController.update);
+api.delete("/movie-records/:id", checkAuth, MovieController.remove);
 
-app.get("/movie-records/share-link", checkAuth, MovieController.getShareLink);
-app.post("/movie-records/share-link/regenerate", checkAuth, MovieController.regenerateShareLink);
-app.get("/movie-records/shared/:token", MovieController.getShared);
+api.get("/movie-records/share-link", checkAuth, MovieController.getShareLink);
+api.post("/movie-records/share-link/regenerate", checkAuth, MovieController.regenerateShareLink);
+api.get("/movie-records/shared/:token", MovieController.getShared);
 
-app.post("/upload", checkAuth, upload.single("image"), (req, res) => {
+api.post("/upload", checkAuth, upload.single("image"), (req, res) => {
   res.json({
     url: `uploads/${req.file.filename}`,
   });
 });
+
+// Unknown API path: JSON 404 instead of falling through to index.html
+api.use((_, res) => {
+  res.status(404).json({ message: "Не найдено" });
+});
+
+app.use("/api", api);
 
 app.use(express.static(path.join(__dirname, "../client/dist")));
 app.get("/{*splat}", (_, res) => {

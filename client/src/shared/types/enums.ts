@@ -1,10 +1,3 @@
-export enum FetchStatus {
-	error = 'error',
-	loading = 'loading',
-	success = 'success',
-	init = 'init',
-}
-
 export enum UserStatus {
 	loading = 'loading',
 	success = 'success',
@@ -28,15 +21,6 @@ export enum DefaultUrls {
 	movies = 'movies',
 	profile = 'profile',
 }
-
-export enum TagsListE {
-	music = 'music',
-	podcasts = 'podcasts',
-	jazz = 'jazz',
-	hipHop = 'hip-hop',
-	audioBooks = 'audioBooks',
-	classicFusion = 'classicFusion'
-};
 
 export enum RequiredFields {
 	login = 'login',

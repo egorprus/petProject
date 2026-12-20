@@ -1,7 +1,5 @@
-import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { MovieFormData } from "@shared/types/types";
-import { moviesApi } from "@features/Movies/api";
+import { useGetSharedMoviesQuery } from "@features/Movies/api";
 import { useMovieFilterSort } from "@features/Movies/useMovieFilterSort";
 import { MoviesFilters } from "@features/Movies/MoviesFilters";
 import { MoviesList } from "@features/Movies/MoviesList";
@@ -9,16 +7,9 @@ import styles from "./style.module.scss";
 
 export const MoviesSharedPage = () => {
   const { token } = useParams<{ token: string }>();
-  const [movies, setMovies] = useState<MovieFormData[] | null>(null);
-  const [notFound, setNotFound] = useState(false);
-
-  useEffect(() => {
-    if (!token) return;
-    moviesApi
-      .getShared(token)
-      .then((data) => setMovies(Array.isArray(data) ? data : []))
-      .catch(() => setNotFound(true));
-  }, [token]);
+  const { data: movies, isError: notFound } = useGetSharedMoviesQuery(token ?? "", {
+    skip: !token,
+  });
 
   const {
     movies: filteredMovies,

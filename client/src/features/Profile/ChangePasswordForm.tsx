@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useChangePasswordMutation } from "@features/auth/authApi";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { ButtonTypes, RequiredFields } from "@shared/types/enums";
 import { ChangePasswordData } from "@shared/types/types";
@@ -6,12 +7,13 @@ import { DefaultButton } from "@shared/ui/Buttons/DefaultButtons/DefaultButtons"
 import { FieldWrapper } from "@shared/ui/Fields/FieldWrapper";
 import { InputText } from "@shared/ui/Fields/InputText/InputText";
 import { minLength, required } from "@shared/utils/validate";
-import { getErrorMessage, profileApi } from "./api";
+import { getErrorMessage } from "@shared/api/getErrorMessage";
 import styles from "./style.module.scss";
 
 export const ChangePasswordForm = () => {
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
+  const [changePassword] = useChangePasswordMutation();
   const {
     register,
     handleSubmit,
@@ -23,7 +25,7 @@ export const ChangePasswordForm = () => {
     setError("");
     setSaved(false);
     try {
-      await profileApi.changePassword(data);
+      await changePassword(data).unwrap();
       reset();
       setSaved(true);
     } catch (err) {

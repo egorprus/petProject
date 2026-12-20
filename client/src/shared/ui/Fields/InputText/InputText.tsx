@@ -4,7 +4,7 @@ import "./style.scss";
 
 interface Props {
   register: UseFormRegisterReturn<string>;
-  inputProcessing?: any;
+  inputProcessing?: (value: string) => string;
   autoFocus?: boolean;
   type?: "text" | "password" | "email";
 }

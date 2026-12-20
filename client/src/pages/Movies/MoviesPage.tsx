@@ -4,9 +4,11 @@ import { ShareMoviesLink } from "@features/Movies/ShareMoviesLink";
 import { MoviesFilters } from "@features/Movies/MoviesFilters";
 import { MoviesList } from "@features/Movies/MoviesList";
 import { useMoviesData } from "@features/Movies/useMoviesData";
+import { Spinner } from "@shared/ui/Spinner/Spinner";
 
 export const MoviesPage = () => {
   const {
+    isLoading,
     movies,
     sortBy,
     sortDir,
@@ -22,6 +24,10 @@ export const MoviesPage = () => {
     handleDelete,
     handleToggleFavorite,
   } = useMoviesData();
+
+  if (isLoading) {
+    return <Spinner />;
+  }
 
   return (
     <section className={styles.page}>

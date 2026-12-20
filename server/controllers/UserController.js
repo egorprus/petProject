@@ -1,9 +1,9 @@
 import mongoose from "mongoose";
 import UserModel from "../models/User.js";
 import { validationResult } from "express-validator";
-import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import { PAGES } from "../constants/pages.js";
+import { clearAuthCookie, setAuthCookie } from "../utils/authCookie.js";
 
 // GET /pages — all pages (for settings); ?visible=true — only the ones the user hasn't hidden
 export const getPages = async (req, res) => {
@@ -44,21 +44,11 @@ export const register = async (req, res) => {
 
     const user = await doc.save();
 
-    const token = jwt.sign(
-      {
-        _id: user._id,
-      },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: "30d",
-      }
-    );
+    // The JWT travels only in the httpOnly cookie, never in the response body
+    setAuthCookie(req, res, user._id);
 
     const { passwordHash, ...userData } = user._doc;
-    res.json({
-      ...userData,
-      token,
-    });
+    res.json(userData);
   } catch (err) {
     console.log(err);
     res.status(500).json({
@@ -90,27 +80,22 @@ export const login = async (req, res) => {
       });
     }
 
-    const token = jwt.sign(
-      {
-        _id: user._id,
-      },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: "30d",
-      }
-    );
+    // The JWT travels only in the httpOnly cookie, never in the response body
+    setAuthCookie(req, res, user._id);
 
     const { passwordHash, ...userData } = user._doc;
-    res.json({
-      ...userData,
-      token,
-    });
+    res.json(userData);
   } catch (error) {
     console.log(error);
     res.status(500).json({
       message: "Не удалось зарегистрироваться",
     });
   }
+};
+
+export const logout = (req, res) => {
+  clearAuthCookie(req, res);
+  res.json({ success: true });
 };
 
 export const getMe = async (req, res) => {
@@ -242,7 +227,7 @@ export const uploadAvatar = async (req, res) => {
         avatarData: req.file.buffer,
         avatarContentType: req.file.mimetype,
         // ?v= changes on every upload so browsers drop the cached old image
-        avatarUrl: `/user/${req.userId}/avatar?v=${Date.now()}`,
+        avatarUrl: `/api/user/${req.userId}/avatar?v=${Date.now()}`,
       },
       { returnDocument: "after" }
     );

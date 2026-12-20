@@ -1,7 +1,7 @@
 import type { CalendarDataSource } from "rc-year-calendar";
 import { CalendarEventType } from "@shared/types/enums";
 import { CalendarEventFormData } from "@shared/types/types";
-import styles from "@pages/Calendar/style.module.scss";
+import styles from "./style.module.scss";
 
 export const TYPE_COLORS: Record<CalendarEventType, string> = {
   [CalendarEventType.birthday]: "#4285f4",

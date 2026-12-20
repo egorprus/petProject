@@ -1,4 +1,4 @@
-import { PostsList } from "@shared/ui/Posts/PostsList";
+import { PostsList } from "@entities/post/ui/PostsList";
 import { PostActionAdd } from "@features/posts/PostActionAdd";
 import { Spinner } from "@shared/ui/Spinner/Spinner";
 import styles from "./style.module.scss";

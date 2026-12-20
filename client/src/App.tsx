@@ -1,7 +1,6 @@
 import "./App.scss";
 import { Outlet } from "react-router-dom";
 import { RootState } from "@app/store";
-import { AuthProvider } from "@features/auth/AuthProvider";
 import { Header } from "@widgets/Header/Header";
 import { Footer } from "@widgets/Footer/Footer";
 import { useSelector } from "react-redux";
@@ -12,7 +11,8 @@ import { useGetMeQuery } from "@features/auth/authApi";
 function App() {
   const { status } = useSelector((state: RootState) => state.user);
 
-  useGetMeQuery(undefined, { skip: !localStorage.getItem("token") });
+  // Always ask: with an httpOnly cookie the client can't tell whether a session exists
+  useGetMeQuery();
 
   if (status === UserStatus.loading) {
     return <Spinner />;
@@ -20,13 +20,11 @@ function App() {
 
   return (
     <div className="App">
-      <AuthProvider>
-        <Header />
-        <main className="main container">
-          <Outlet />
-        </main>
-        <Footer />
-      </AuthProvider>
+      <Header />
+      <main className="main container">
+        <Outlet />
+      </main>
+      <Footer />
     </div>
   );
 }

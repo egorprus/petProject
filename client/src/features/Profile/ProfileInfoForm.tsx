@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
-import { useAppDispatch } from "@app/store";
-import { updateUser } from "@features/auth/authSlice";
+import { useUpdateMeMutation } from "@features/auth/authApi";
 import { ButtonTypes, RequiredFields } from "@shared/types/enums";
 import { ProfileFormData, UserData } from "@shared/types/types";
 import { DefaultButton } from "@shared/ui/Buttons/DefaultButtons/DefaultButtons";
 import { FieldWrapper } from "@shared/ui/Fields/FieldWrapper";
 import { InputText } from "@shared/ui/Fields/InputText/InputText";
 import { email, minLength, required } from "@shared/utils/validate";
-import { getErrorMessage, profileApi } from "./api";
+import { getErrorMessage } from "@shared/api/getErrorMessage";
 import styles from "./style.module.scss";
 
 interface Props {
@@ -16,7 +15,7 @@ interface Props {
 }
 
 export const ProfileInfoForm = ({ user }: Props) => {
-  const dispatch = useAppDispatch();
+  const [updateMe] = useUpdateMeMutation();
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const {
@@ -31,8 +30,7 @@ export const ProfileInfoForm = ({ user }: Props) => {
     setError("");
     setSaved(false);
     try {
-      const updated = await profileApi.updateMe({ ...data, email: data.email.trim() });
-      dispatch(updateUser(updated));
+      await updateMe({ ...data, email: data.email.trim() }).unwrap();
       setSaved(true);
     } catch (err) {
       setError(getErrorMessage(err));

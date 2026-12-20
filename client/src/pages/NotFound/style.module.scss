@@ -1,0 +1,17 @@
+.page {
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+
+  h1 {
+    font-size: 28px;
+    color: #111;
+  }
+
+  p {
+    color: #555;
+  }
+}

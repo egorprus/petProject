@@ -1,5 +1,6 @@
-import { Modal } from "@features/Modal/Modal";
-import { useModal } from "@features/Modal/useModal";
+import { Modal } from "@shared/ui/Modal/Modal";
+import { IconButton } from "@shared/ui/IconButton/IconButton";
+import { useModal } from "@shared/ui/Modal/useModal";
 import { ButtonTypes, RequiredFields } from "@shared/types/enums";
 import { MovieFormData } from "@shared/types/types";
 import { DefaultButton } from "@shared/ui/Buttons/DefaultButtons/DefaultButtons";
@@ -40,13 +41,15 @@ export const MovieActionAdd = ({ onSubmit: onSave, item }: Props) => {
 
   const notWatched = watch(RequiredFields.notWatched);
 
-  useEffect(() => {
-    if (modal.isOpen) reset(item);
-  }, [modal.isOpen]);
+  // Reset the form on open, so it always shows the current item (or is empty for "add")
+  const handleOpen = () => {
+    reset(item);
+    modal.open();
+  };
 
   useEffect(() => {
     if (notWatched) setValue(RequiredFields.rating, "");
-  }, [notWatched]);
+  }, [notWatched, setValue]);
 
   const onSubmit: SubmitHandler<MovieFormData> = async (data) => {
     await onSave({ ...data, favorite: item?.favorite ?? false });
@@ -56,15 +59,9 @@ export const MovieActionAdd = ({ onSubmit: onSave, item }: Props) => {
 
   return (
     <>
-      {isEdit ? (
-        <button className={styles.iconButton} onClick={modal.open}>
-          <MdEdit size={18} />
-        </button>
-      ) : (
-        <button className={styles.iconButton} onClick={modal.open}>
-          <MdAdd size={18} />
-        </button>
-      )}
+      <IconButton onClick={handleOpen}>
+        {isEdit ? <MdEdit size={18} /> : <MdAdd size={18} />}
+      </IconButton>
 
       <Modal isOpen={modal.isOpen} onClose={modal.close}>
         <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>

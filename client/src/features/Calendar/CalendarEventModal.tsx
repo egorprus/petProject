@@ -1,4 +1,5 @@
-import { Modal } from "@features/Modal/Modal";
+import { Modal } from "@shared/ui/Modal/Modal";
+import { IconButton } from "@shared/ui/IconButton/IconButton";
 import { ButtonTypes, CalendarEventType, RequiredFields } from "@shared/types/enums";
 import { CalendarEventFormData } from "@shared/types/types";
 import { DefaultButton } from "@shared/ui/Buttons/DefaultButtons/DefaultButtons";
@@ -73,7 +74,7 @@ export const CalendarEventModal = ({
       setEndDate(initialDate);
       setEditingId(null);
     }
-  }, [isOpen, initialDate]);
+  }, [isOpen, initialDate, reset]);
 
   const handleEditClick = (event: CalendarEventFormData) => {
     setEditingId(event._id ?? null);
@@ -117,20 +118,18 @@ export const CalendarEventModal = ({
                 {formatDate(event.startDate)} — {TYPE_LABELS[event.type]}: {event.description}
               </span>
               <span className={styles.eventListItemActions}>
-                <button
+                <IconButton
                   type="button"
-                  className={styles.iconButton}
                   onClick={() => handleEditClick(event)}
                 >
                   <MdEdit size={16} />
-                </button>
-                <button
+                </IconButton>
+                <IconButton
                   type="button"
-                  className={styles.iconButton}
                   onClick={() => handleDeleteClick(event._id)}
                 >
                   <FaTrash size={14} />
-                </button>
+                </IconButton>
               </span>
             </li>
           ))}
